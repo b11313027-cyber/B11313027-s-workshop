@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>三角洲行動 - 大免保模擬器</title>
+    <style>
+        :root {
+            --bg-color: #12141c;
+            --panel-bg: #1a1d26;
+            --border-color: #2f364a;
+            --text-main: #e0e6ed;
+            --text-sub: #94a3b8;
+            
+            /* 物資品級顏色 */
+            --color-red: #ff4d4d;
+            --color-gold: #ffd700;
+            --color-purple: #b19cd9;
+            --color-blue: #4da6ff;
+            --color-green: #52c41a;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 15px;
+        }
+
+        header {
+            width: 100%;
+            max-width: 1200px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--panel-bg);
+            padding: 12px 20px;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            margin-bottom: 15px;
+        }
+
+        .header-left {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .signature {
+            font-size: 0.8rem;
+            color: #60a5fa;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        h1 {
+            font-size: 1.3rem;
+            color: var(--color-gold);
+            letter-spacing: 1px;
+        }
+
+        .auth-section {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        input[type="text"], input[type="password"] {
+            background: #0f1117;
+            border: 1px solid var(--border-color);
+            padding: 6px 10px;
+            border-radius: 6px;
+            color: white;
+            font-size: 0.85rem;
+        }
+
+        button {
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 6px 14px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background 0.2s;
+            font-size: 0.85rem;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        button.secondary {
+            background: #374151;
+        }
+        button.secondary:hover {
+            background: #4b5563;
+        }
+
+        button.danger {
+            background: #dc2626;
+        }
+        button.danger:hover {
+            background: #b91c1c;
+        }
+
+        button.success {
+            background: #059669;
+        }
+        button.success:hover {
+            background: #047857;
+        }
+
+        main {
+            width: 100%;
+            max-width: 1200px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .card {
+            background: var(--panel-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+        }
+
+        .member-panel {
+            width: 100%;
+            max-width: 1200px;
+            background: linear-gradient(135deg, #1e293b, #0f172a);
+            border: 1px solid #3b82f6;
+            display: none;
+            padding: 12px 20px;
+            border-radius: 12px;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .member-controls {
+            display: flex;
+            gap: 25px;
+            align-items: center;
+        }
+
+        .toggle-container {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+        }
+
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 44px;
+            height: 22px;
+        }
+
+        .switch input { 
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: #374151;
+            transition: .3s;
+            border-radius: 22px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 16px;
+            width: 16px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: .3s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            background-color: #10b981;
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(22px);
+        }
+
+        /* 管理員控制面板 */
+        .admin-panel {
+            width: 100%;
+            max-width: 1200px;
+            background: linear-gradient(135deg, #2d1215, #140d10);
+            border: 1px solid #ef4444;
+            display: none;
+            padding: 15px 20px;
+            border-radius: 12px;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .admin-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+            margin-top: 5px;
+        }
+
+        .admin-table th, .admin-table td {
+            border: 1px solid var(--border-color);
+            padding: 8px 12px;
+            text-align: left;
+        }
+
+        .admin-table th {
+            background: #1e1b24;
+            color: #f87171;
+        }
+
+        /* 單抽保險箱 (4x4) */
+        .safe-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            width: 100%;
+            max-width: 380px;
+            margin: 15px 0;
+        }
+
+        /* 十連抽 2行5列 縮小版保險箱容器配置 */
+        .batch-grids-container {
+            display: none;
+            grid-template-columns: repeat(5, 1fr);
+            grid-template-rows: repeat(2, auto);
+            gap: 12px;
+            width: 100%;
+            margin: 10px 0;
+        }
+
+        .batch-single-safe-box {
+            background: #13151d;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 8px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .batch-box-header {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.75rem;
+            color: var(--text-sub);
+            margin-bottom: 6px;
+            border-bottom: 1px solid #222736;
+            padding-bottom: 4px;
+        }
+
+        .mini-safe-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 4px;
+            width: 100%;
+        }
+
+        /* 格子樣式 */
+        .slot {
+            aspect-ratio: 1;
+            background: #111319;
+            border: 1.5px dashed var(--border-color);
+            border-radius: 6px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 2px;
+            text-align: center;
+            position: relative;
+        }
+
+        .slot.has-item {
+            border-style: solid;
+            background: #181c27;
+        }
+
+        .spinner {
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(59, 130, 246, 0.3);
+            border-top: 2px solid #3b82f6;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .slot.red { border-color: var(--color-red); }
+        .slot.gold { border-color: var(--color-gold); }
+        .slot.purple { border-color: var(--color-purple); }
+        .slot.blue { border-color: var(--color-blue); }
+        .slot.green { border-color: var(--color-green); }
+
+        .item-name {
+            font-size: 0.65rem;
+            font-weight: bold;
+            margin-bottom: 1px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+        }
+
+        .item-price {
+            font-size: 0.6rem;
+            color: var(--text-sub);
+        }
+
+        .item-size {
+            position: absolute;
+            top: 2px;
+            left: 3px;
+            font-size: 0.5rem;
+            background: rgba(0,0,0,0.6);
+            padding: 1px 2px;
+            border-radius: 2px;
+            color: var(--text-sub);
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 5px;
+        }
+
+        .action-btn {
+            font-size: 1rem;
+            padding: 10px 30px;
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: #fff;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
+            cursor: pointer;
+            border: none;
+            font-weight: bold;
+        }
+        .action-btn:hover {
+            background: linear-gradient(135deg, #d97706, #b45309);
+        }
+        .action-btn:disabled {
+            background: #4b5563;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        .stats-box {
+            display: flex;
+            gap: 20px;
+            font-size: 0.85rem;
+            color: var(--text-sub);
+        }
+        .stats-box span {
+            color: var(--text-main);
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="header-left">
+            <span class="signature">B11313027吳麥瑋</span>
+            <h1>三角洲行動 - 大免保模擬器</h1>
+        </div>
+        <div class="auth-section" id="authArea">
+            <div id="loggedOutView">
+                <input type="text" id="usernameInput" placeholder="帳號" style="width: 80px;">
+                <input type="password" id="passwordInput" placeholder="密碼" style="width: 80px;">
+                <button onclick="register()">註冊</button>
+                <button onclick="login()">登入</button>
+            </div>
+            <div id="loggedInView" style="display: none;">
+                <span>歡迎，<strong id="currentUsername" style="color: #60a5fa;"></strong></span>
+                <button class="secondary" onclick="logout()" style="margin-left: 8px;">登出</button>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <!-- 會員專屬面板 (解鎖後顯示) -->
+        <div class="member-panel" id="memberPanel">
+            <span style="font-weight: bold; color: #60a5fa;">🔒 會員專屬功能</span>
+            <div class="member-controls">
+                <div class="toggle-container">
+                    <span>十連抽模式</span>
+                    <label class="switch">
+                        <input type="checkbox" id="batchModeToggle">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                <div class="toggle-container">
+                    <span>糖人模式 (高紅高金)</span>
+                    <label class="switch">
+                        <input type="checkbox" id="sugarManToggle">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <!-- 管理員控制面板 (管理者登入後顯示) -->
+        <div class="admin-panel" id="adminPanel">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <h3 style="color: #f87171;">🛠️ 管理員控制中心</h3>
+                <div style="display: flex; gap: 8px; align-items: center;">
+                    <input type="password" id="adminNewPass" placeholder="新密碼" style="width: 100px;">
+                    <button class="danger" onclick="changeAdminPassword()">修改管理員密碼</button>
+                </div>
+            </div>
+            <div style="max-height: 200px; overflow-y: auto;">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>帳號</th>
+                            <th>密碼</th>
+                            <th>狀態</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="adminUserTableBody">
+                        <!-- 動態生成會員清單 -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>大免保險箱 (4 x 4)</h2>
+            <div class="stats-box" style="margin-top: 5px;">
+                <div>總估價：<span id="totalValue">0</span> 哈夫幣</div>
+                <div>狀態：<span id="itemCount">等待開啟</span></div>
+            </div>
+
+            <!-- 單抽保險箱畫面 -->
+            <div class="safe-grid" id="safeGrid"></div>
+
+            <!-- 十連抽多畫面容器 (2行5列) -->
+            <div class="batch-grids-container" id="batchGridsContainer"></div>
+
+            <div class="action-buttons">
+                <button class="action-btn" id="openBtn" onclick="openSafe()">開啟大免保</button>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        function initAdminAccount() {
+            let users = JSON.parse(localStorage.getItem('delta_users') || '{}');
+            let meta = JSON.parse(localStorage.getItem('delta_meta') || '{}');
+            if (!users['admin1234']) {
+                users['admin1234'] = 'ADMIN1234';
+                localStorage.setItem('delta_users', JSON.stringify(users));
+            }
+            if (!meta['admin1234']) {
+                meta['admin1234'] = { isAdmin: true, isBanned: false };
+                localStorage.setItem('delta_meta', JSON.stringify(meta));
+            }
+        }
+        initAdminAccount();
+
+        const ITEMS = {
+            redBig: [
+                { name: "金色芯片", price: 1500000, size: 2 },
+                { name: "軍用通訊加密器", price: 1800000, size: 3 },
+                { name: "高性能液壓桿", price: 1200000, size: 4 },
+                { name: "實驗室核心樣本", price: 2200000, size: 2 }
+            ],
+            redSmall: [
+                { name: "非洲之心", price: 5000000, size: 1 },
+                { name: "海洋之淚", price: 4500000, size: 1 },
+                { name: "深淵之核", price: 4800000, size: 1 }
+            ],
+            gold: [
+                { name: "高端手錶", price: 350000, size: 1 },
+                { name: "黃金獅子", price: 600000, size: 2 },
+                { name: "古董花瓶", price: 450000, size: 3 },
+                { name: "威士忌珍藏", price: 280000, size: 2 },
+                { name: "稀有合金", price: 320000, size: 1 }
+            ],
+            purple: [
+                { name: "加密硬碟", price: 90000, size: 1 },
+                { name: "軍用望遠鏡", price: 75000, size: 2 },
+                { name: "精密儀器零件", price: 60000, size: 1 },
+                { name: "高級打火機", price: 45000, size: 1 }
+            ],
+            blue: [
+                { name: "純淨電池", price: 15000, size: 1 },
+                { name: "工業膠帶", price: 8000, size: 1 },
+                { name: "抗生素", price: 12000, size: 1 },
+                { name: "防護面罩", price: 18000, size: 2 }
+            ],
+            green: [
+                { name: "螺絲起子", price: 2000, size: 1 },
+                { name: "鐵釘", price: 800, size: 1 },
+                { name: "空罐頭", price: 500, size: 1 },
+                { name: "舊抹布", price: 200, size: 1 }
+            ]
+        };
+
+        function initGrid() {
+            const grid = document.getElementById('safeGrid');
+            grid.innerHTML = '';
+            for (let i = 0; i < 16; i++) {
+                const slot = document.createElement('div');
+                slot.className = 'slot';
+                slot.innerHTML = ``;
+                grid.appendChild(slot);
+            }
+        }
+        initGrid();
+
+        function getUsers() {
+            return JSON.parse(localStorage.getItem('delta_users') || '{}');
+        }
+
+        function getMeta() {
+            return JSON.parse(localStorage.getItem('delta_meta') || '{}');
+        }
+
+        function register() {
+            const u = document.getElementById('usernameInput').value.trim();
+            const p = document.getElementById('passwordInput').value.trim();
+            if (!u || !p) { alert('請輸入帳號與密碼！'); return; }
+            
+            let users = getUsers();
+            if (users[u]) { alert('此帳號已存在！'); return; }
+
+            users[u] = p;
+            localStorage.setItem('delta_users', JSON.stringify(users));
+
+            let meta = getMeta();
+            meta[u] = { isAdmin: false, isBanned: false };
+            localStorage.setItem('delta_meta', JSON.stringify(meta));
+
+            alert('註冊成功！請直接登入。');
+        }
+
+        function login() {
+            const u = document.getElementById('usernameInput').value.trim();
+            const p = document.getElementById('passwordInput').value.trim();
+            let users = getUsers();
+            let meta = getMeta();
+
+            if (!users[u] || users[u] !== p) {
+                alert('帳號或密碼錯誤！');
+                return;
+            }
+
+            if (meta[u] && meta[u].isBanned) {
+                alert('此帳號已被列入黑名單，無法登入！');
+                return;
+            }
+
+            localStorage.setItem('delta_current_user', u);
+            updateAuthUI();
+        }
+
+        function logout() {
+            localStorage.removeItem('delta_current_user');
+            updateAuthUI();
+        }
+
+        function updateAuthUI() {
+            const currentUser = localStorage.getItem('delta_current_user');
+            const loggedOutView = document.getElementById('loggedOutView');
+            const loggedInView = document.getElementById('loggedInView');
+            const memberPanel = document.getElementById('memberPanel');
+            const adminPanel = document.getElementById('adminPanel');
+
+            let meta = getMeta();
+
+            if (currentUser) {
+                loggedOutView.style.display = 'none';
+                loggedInView.style.display = 'block';
+                document.getElementById('currentUsername').innerText = currentUser;
+                
+                if (meta[currentUser] && meta[currentUser].isAdmin) {
+                    memberPanel.style.display = 'none';
+                    adminPanel.style.display = 'flex';
+                    renderAdminTable();
+                } else {
+                    memberPanel.style.display = 'flex';
+                    adminPanel.style.display = 'none';
+                }
+            } else {
+                loggedOutView.style.display = 'block';
+                loggedInView.style.display = 'none';
+                memberPanel.style.display = 'none';
+                adminPanel.style.display = 'none';
+                document.getElementById('batchModeToggle').checked = false;
+                document.getElementById('sugarManToggle').checked = false;
+                document.getElementById('batchGridsContainer').style.display = 'none';
+                document.getElementById('safeGrid').style.display = 'grid';
+            }
+        }
+        updateAuthUI();
+
+        function renderAdminTable() {
+            const users = getUsers();
+            const meta = getMeta();
+            const tbody = document.getElementById('adminUserTableBody');
+            tbody.innerHTML = '';
+
+            for (let username in users) {
+                const password = users[username];
+                const isAdmin = meta[username] && meta[username].isAdmin;
+                const isBanned = meta[username] && meta[username].isBanned;
+
+                const tr = document.createElement('tr');
+                tr.style.color = isBanned ? '#ef4444' : 'inherit';
+
+                tr.innerHTML = `
+                    <td style="font-weight: ${isBanned ? 'bold' : 'normal'};">
+                        ${username}${isAdmin ? '<span style="color: #f87171;">(管理員)</span>' : ''}
+                    </td>
+                    <td><input type="text" id="pass_${username}" value="${password}" style="width: 110px; padding: 4px;"></td>
+                    <td>${isBanned ? '<span style="color: #ef4444; font-weight: bold;">已加入黑名單</span>' : '<span style="color: #10b981;">正常</span>'}</td>
+                    <td>
+                        <button onclick="adminChangePass('${username}')">改密碼</button>
+                        ${!isAdmin ? `
+                            <button class="${isBanned ? 'success' : 'danger'}" onclick="toggleBan('${username}')">
+                                ${isBanned ? '解除黑名單' : '設為黑名單'}
+                            </button>
+                        ` : ''}
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            }
+        }
+
+        function adminChangePass(username) {
+            const newPass = document.getElementById(`pass_${username}`).value.trim();
+            if (!newPass) { alert('密碼不能為空！'); return; }
+            let users = getUsers();
+            users[username] = newPass;
+            localStorage.setItem('delta_users', JSON.stringify(users));
+            alert(`帳號 ${username} 密碼已更新！`);
+            renderAdminTable();
+        }
+
+        function toggleBan(username) {
+            let meta = getMeta();
+            if (meta[username]) {
+                meta[username].isBanned = !meta[username].isBanned;
+                localStorage.setItem('delta_meta', JSON.stringify(meta));
+                renderAdminTable();
+            }
+        }
+
+        function changeAdminPassword() {
+            const currentUser = localStorage.getItem('delta_current_user');
+            const newPass = document.getElementById('adminNewPass').value.trim();
+            if (!newPass) { alert('請輸入新密碼！'); return; }
+            let users = getUsers();
+            users[currentUser] = newPass;
+            localStorage.setItem('delta_users', JSON.stringify(users));
+            alert('管理員密碼修改成功！');
+            document.getElementById('adminNewPass').value = '';
+        }
+
+        function getRandomItem(tier, isSugarMan) {
+            let pool;
+            if (tier === 'red') {
+                const rollType = Math.random();
+                let chosenPool;
+                if (rollType < 0.90) {
+                    chosenPool = ITEMS.redSmall.concat(ITEMS.redBig.filter(i => i.size <= 4));
+                } else {
+                    chosenPool = ITEMS.redBig;
+                }
+                pool = chosenPool;
+            } else if (tier === 'gold') {
+                pool = ITEMS.gold;
+            } else if (tier === 'purple') {
+                pool = ITEMS.purple;
+            } else if (tier === 'blue') {
+                pool = ITEMS.blue;
+            } else {
+                pool = ITEMS.green;
+            }
+
+            const item = pool[Math.floor(Math.random() * pool.length)];
+            let actualTier = tier;
+            if (tier === 'red') {
+                if (item.name === "非洲之心" || item.name === "海洋之淚" || item.name === "深淵之核") {
+                    actualTier = 'red-small';
+                } else {
+                    actualTier = item.size <= 4 ? 'red-small' : 'red-big';
+                }
+            }
+            return { ...item, tier: actualTier };
+        }
+
+        function rollSingleSafe(isSugarMan) {
+            const countRoll = Math.random();
+            let count = 2; 
+            if (countRoll < 0.01) {
+                count = 5;
+            } else if (countRoll < 0.04) {
+                count = 4;
+            } else {
+                const subRoll = Math.random();
+                if (subRoll < 0.2) count = 1;
+                else if (subRoll < 0.7) count = 2;
+                else count = 3;
+            }
+
+            let itemsInBox = [];
+            for (let i = 0; i < count; i++) {
+                let tierRoll = Math.random() * 100;
+                let tier = 'green';
+
+                if (isSugarMan) {
+                    if (tierRoll < 35) tier = 'red';
+                    else if (tierRoll < 85) tier = 'gold';
+                    else if (tierRoll < 98) tier = 'purple';
+                    else tier = 'blue';
+                } else {
+                    if (tierRoll < 1) tier = 'red';
+                    else if (tierRoll < 6) tier = 'gold';
+                    else if (tierRoll < 36) tier = 'purple';
+                    else if (tierRoll < 91) tier = 'blue';
+                    else tier = 'green';
+                }
+
+                const item = getRandomItem(tier, isSugarMan);
+                itemsInBox.push(item);
+            }
+
+            if (count === 4 && !itemsInBox.some(i => i.tier === 'red-small')) {
+                itemsInBox[0] = getRandomItem('red', isSugarMan);
+                itemsInBox[0].tier = 'red-small';
+            }
+            if (count === 5 && !itemsInBox.some(i => i.tier === 'red-big')) {
+                itemsInBox[0] = getRandomItem('red', isSugarMan);
+                itemsInBox[0].tier = 'red-big';
+            }
+
+            return itemsInBox;
+        }
+
+        function getRollDelay(tier) {
+            if (tier.includes('red')) return 2000;
+            if (tier === 'gold') return 1500;
+            if (tier === 'purple') return 1000;
+            if (tier === 'blue') return 600;
+            return 300;
+        }
+
+        async function openSafe() {
+            const openBtn = document.getElementById('openBtn');
+            openBtn.disabled = true;
+
+            const currentUser = localStorage.getItem('delta_current_user');
+            const isBatchMode = currentUser && document.getElementById('batchModeToggle').checked;
+            const isSugarMan = currentUser && document.getElementById('sugarManToggle').checked;
+
+            const singleGridElem = document.getElementById('safeGrid');
+            const batchContainerElem = document.getElementById('batchGridsContainer');
+
+            document.getElementById('itemCount').innerText = "開箱中...";
+
+            if (isBatchMode) {
+                singleGridElem.style.display = 'none';
+                batchContainerElem.style.display = 'grid';
+                batchContainerElem.innerHTML = '';
+
+                let allBoxesData = [];
+                let totalBatchValue = 0;
+
+                for (let i = 1; i <= 10; i++) {
+                    const items = rollSingleSafe(isSugarMan);
+                    const pullValue = items.reduce((sum, item) => sum + item.price, 0);
+                    totalBatchValue += pullValue;
+                    allBoxesData.push({ items, pullValue, boxId: i });
+
+                    const boxDiv = document.createElement('div');
+                    boxDiv.className = 'batch-single-safe-box';
+                    boxDiv.innerHTML = `
+                        <div class="batch-box-header">
+                            <span>第 ${i} 抽</span>
+                            <span style="color: var(--color-gold);" id="batchVal_${i}">開箱中...</span>
+                        </div>
+                        <div class="mini-safe-grid" id="miniGrid_${i}"></div>
+                    `;
+                    batchContainerElem.appendChild(boxDiv);
+
+                    const miniGrid = document.getElementById(`miniGrid_${i}`);
+                    for (let s = 0; s < 16; s++) {
+                        const slot = document.createElement('div');
+                        slot.className = 'slot';
+                        slot.innerHTML = ``;
+                        miniGrid.appendChild(slot);
+                    }
+                }
+
+                document.getElementById('totalValue').innerText = totalBatchValue.toLocaleString() + " (十抽總計)";
+
+                const boxAnimations = allBoxesData.map(async (boxData) => {
+                    const miniGrid = document.getElementById(`miniGrid_${boxData.boxId}`);
+                    const slots = miniGrid.children;
+
+                    for (let idx = 0; idx < boxData.items.length; idx++) {
+                        const item = boxData.items[idx];
+                        const slot = slots[idx];
+
+                        slot.innerHTML = `<div class="spinner"></div>`;
+
+                        const delay = getRollDelay(item.tier);
+                        await new Promise(resolve => setTimeout(resolve, delay));
+
+                        slot.classList.add('has-item');
+                        let colorClass = 'green';
+                        if (item.tier.includes('red')) colorClass = 'red';
+                        else if (item.tier === 'gold') colorClass = 'gold';
+                        else if (item.tier === 'purple') colorClass = 'purple';
+                        else if (item.tier === 'blue') colorClass = 'blue';
+
+                        slot.classList.add(colorClass);
+                        slot.innerHTML = `
+                            <span class="item-size">${item.size}格</span>
+                            <span class="item-name" title="${item.name}">${item.name}</span>
+                            <span class="item-price">${item.price.toLocaleString()}</span>
+                        `;
+                    }
+                    document.getElementById(`batchVal_${boxData.boxId}`).innerText = `${boxData.pullValue.toLocaleString()} 幣`;
+                });
+
+                await Promise.all(boxAnimations);
+                document.getElementById('itemCount').innerText = "十連抽完成";
+
+            } else {
+                batchContainerElem.style.display = 'none';
+                singleGridElem.style.display = 'grid';
+                initGrid();
+
+                const items = rollSingleSafe(isSugarMan);
+                const slots = singleGridElem.children;
+
+                for (let idx = 0; idx < items.length; idx++) {
+                    const item = items[idx];
+                    const slot = slots[idx];
+
+                    slot.innerHTML = `<div class="spinner"></div>`;
+
+                    const delay = getRollDelay(item.tier);
+                    await new Promise(resolve => setTimeout(resolve, delay));
+
+                    slot.classList.add('has-item');
+                    let colorClass = 'green';
+                    if (item.tier.includes('red')) colorClass = 'red';
+                    else if (item.tier === 'gold') colorClass = 'gold';
+                    else if (item.tier === 'purple') colorClass = 'purple';
+                    else if (item.tier === 'blue') colorClass = 'blue';
+
+                    slot.classList.add(colorClass);
+                    slot.innerHTML = `
+                        <span class="item-size">${item.size}格</span>
+                        <span class="item-name" title="${item.name}">${item.name}</span>
+                        <span class="item-price">${item.price.toLocaleString()}</span>
+                    `;
+                }
+
+                const totalVal = items.reduce((sum, item) => sum + item.price, 0);
+                document.getElementById('totalValue').innerText = totalVal.toLocaleString();
+                document.getElementById('itemCount').innerText = `${items.length} 個物件`;
+            }
+
+            openBtn.disabled = false;
+        }
+    </script>
+</body>
+</html>
